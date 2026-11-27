@@ -1,0 +1,212 @@
+{
+  "schema": 1,
+  "gameVersion": "0.98.5a-RC9",
+  "mods": [
+    {
+      "id": "lw_lazylib",
+      "name": "LazyLib",
+      "author": "LazyWizard",
+      "version": "3.0",
+      "gameVersion": "0.98a-RC5",
+      "dependencies": [],
+      "published": "2025-03-27T19:40:56Z",
+      "prerelease": false,
+      "source": "https://github.com/LazyWizard/lazylib/releases/tag/3.0",
+      "url": "https://github.com/LazyWizard/lazylib/releases/download/3.0/LazyLib.3.0.zip",
+      "filename": "LazyLib.3.0.zip",
+      "archiveRoot": "LazyLib",
+      "bytes": 3516768,
+      "sha256": "1c7cb0a916ed1214601e3f3ed719f0f2513a68047d5a6f8796ba392409fe5c78"
+    },
+    {
+      "id": "MagicLib",
+      "name": "MagicLib",
+      "author": "Modding Community: Dark.Revenant, LazyWizard, Nicke, Originem, Rubi, Schaf-Unschaf, Snrasha, Tartiflette, Wisp, Wyvern...",
+      "version": "1.6.1",
+      "gameVersion": "0.98.5a-RC4",
+      "dependencies": [
+        "lw_lazylib"
+      ],
+      "published": "2026-11-12T02:15:54Z",
+      "prerelease": false,
+      "source": "https://github.com/MagicLibStarsector/MagicLib/releases/tag/1.6.1",
+      "url": "https://github.com/MagicLibStarsector/MagicLib/releases/download/1.6.1/MagicLib.zip",
+      "filename": "MagicLib.zip",
+      "archiveRoot": "MagicLib",
+      "bytes": 2944195,
+      "sha256": "c19aee0c6380699cf82ee2f5d46bbc9ccd01eebd4a0e509cd9b10be7d8faf826"
+    },
+    {
+      "id": "lunalib",
+      "name": "LunaLib",
+      "author": "Lukas04",
+      "version": "2.1.0",
+      "gameVersion": "0.98.5a-RC4",
+      "dependencies": [
+        "lw_lazylib"
+      ],
+      "published": "2026-11-11T21:00:35Z",
+      "prerelease": false,
+      "source": "https://github.com/Lukas22041/LunaLib/releases/tag/2.1.0",
+      "url": "https://github.com/Lukas22041/LunaLib/releases/download/2.1.0/LunaLib.zip",
+      "filename": "LunaLib.zip",
+      "archiveRoot": "LunaLib",
+      "bytes": 1307669,
+      "sha256": "4398a3898a1055efa16281d0c08d6e5dbaedd9e3d313ba7be0fd0f1c1182f2cc"
+    },
+    {
+      "id": "patchlib",
+      "name": "! PatchLib !",
+      "author": "Lukas04",
+      "version": "1.1.2",
+      "gameVersion": "0.98.5a-RC4",
+      "dependencies": [],
+      "published": "2026-11-14T10:40:12Z",
+      "prerelease": false,
+      "source": "https://github.com/Lukas22041/PatchLib/releases/tag/1.1.2",
+      "url": "https://github.com/Lukas22041/PatchLib/releases/download/1.1.2/PatchLib.zip",
+      "filename": "PatchLib.zip",
+      "archiveRoot": "PatchLib",
+      "bytes": 4424566,
+      "sha256": "b2895b9d5d9fc7be10a5d68907a3b671e9b2acb49e77f0d27e62a62e651ba494"
+    },
+    {
+      "id": "shaderLib",
+      "name": "zz GraphicsLib",
+      "author": "DarkRevenant",
+      "version": "1.12.4",
+      "gameVersion": "0.98.5a-RC9",
+      "dependencies": [
+        "lw_lazylib"
+      ],
+      "published": "2026-11-27T00:15:28.835902+00:00",
+      "prerelease": false,
+      "source": "https://bitbucket.org/DarkRevenant/graphicslib/downloads/",
+      "url": "https://api.bitbucket.org/2.0/repositories/DarkRevenant/graphicslib/downloads/GraphicsLib_1.12.4.7z",
+      "filename": "GraphicsLib_1.12.4.7z",
+      "archiveRoot": "GraphicsLib",
+      "bytes": 49088545,
+      "sha256": "af36c9c4a833487ee9987735f0dd857119f900fcfb8b51b45402102d43a5e326"
+    },
+    {
+      "id": "nexerelin",
+      "name": "Nexerelin",
+      "author": "Histidine (original by Zaphide)",
+      "version": "0.12.3",
+      "gameVersion": "0.98.5a-RC8",
+      "dependencies": [
+        "lw_lazylib",
+        "MagicLib"
+      ],
+      "published": "2026-11-22T13:57:07Z",
+      "prerelease": false,
+      "source": "https://github.com/Histidine91/Nexerelin/releases/tag/v0.12.3",
+      "url": "https://github.com/Histidine91/Nexerelin/releases/download/v0.12.3/Nexerelin_0.12.3.zip",
+      "filename": "Nexerelin_0.12.3.zip",
+      "archiveRoot": "Nexerelin",
+      "bytes": 11812914,
+      "sha256": "d1af219036957749b6364375176ceffd509181fa18c0c86549caad44b343a0b3"
+    },
+    {
+      "id": "IndEvo",
+      "name": "Industrial.Evolution",
+      "author": "SirHartley",
+      "version": "5.0.b",
+      "gameVersion": "0.98.5a-RC7",
+      "dependencies": [
+        "lw_lazylib",
+        "MagicLib",
+        "lunalib",
+        "shaderLib",
+        "patchlib"
+      ],
+      "published": "2026-11-24T00:05:37Z",
+      "prerelease": true,
+      "source": "https://github.com/SirHartley/Industrial.Evolution/releases/tag/5.0.b",
+      "url": "https://github.com/SirHartley/Industrial.Evolution/releases/download/5.0.b/Industrial.Evolution-5.0.b.zip",
+      "filename": "Industrial.Evolution-5.0.b.zip",
+      "archiveRoot": "Industrial.Evolution",
+      "bytes": 49556739,
+      "sha256": "22c47baa7a811e75d6810edd3659cd1868d1bbb61f17fc75b2ea01a2502c8e6a"
+    },
+    {
+      "id": "assortment_of_things",
+      "name": "Random Assortment of Things",
+      "author": "Lukas04 & SnazzyPantsMcGee",
+      "version": "3.4.1",
+      "gameVersion": "0.98.5a-RC4",
+      "dependencies": [
+        "lunalib",
+        "MagicLib",
+        "shaderLib",
+        "patchlib"
+      ],
+      "published": "2026-11-13T19:22:45Z",
+      "prerelease": false,
+      "source": "https://github.com/Lukas22041/Random-Assortment-of-Things/releases/tag/3.4.1",
+      "url": "https://github.com/Lukas22041/Random-Assortment-of-Things/releases/download/3.4.1/Random-Assortment-of-Things.zip",
+      "filename": "Random-Assortment-of-Things.zip",
+      "archiveRoot": "Random-Assortment-of-Things",
+      "bytes": 54356988,
+      "sha256": "e801300d298f52e241daa58f9662f2d7dcd754d774da64698355a2ea4e2a8966"
+    },
+    {
+      "id": "GrandColonies",
+      "name": "Grand.Colonies",
+      "author": "SirHartley & Lukas04",
+      "version": "2.1.c",
+      "gameVersion": "0.98.5a-RC6",
+      "dependencies": [
+        "lw_lazylib",
+        "lunalib"
+      ],
+      "published": "2026-11-15T20:57:56Z",
+      "prerelease": false,
+      "source": "https://github.com/SirHartley/Grand.Colonies/releases/tag/2.1.c",
+      "url": "https://github.com/SirHartley/Grand.Colonies/releases/download/2.1.c/Grand.Colonies-2.1.c.zip",
+      "filename": "Grand.Colonies-2.1.c.zip",
+      "archiveRoot": "Grand.Colonies",
+      "bytes": 84972,
+      "sha256": "17d9a456bb51551e9d7a16e24635e155ab7112f589f2add98fdce3a8687828e4"
+    }
+  ],
+  "optional": [
+    {
+      "id": "speedUp",
+      "name": "SpeedUp",
+      "author": "DarkRevenant",
+      "version": "1.3.0",
+      "gameVersion": "0.98.5a-RC9",
+      "dependencies": [],
+      "published": "2026-11-26T05:06:40.019741+00:00",
+      "prerelease": false,
+      "source": "https://bitbucket.org/DarkRevenant/speedup/downloads/",
+      "url": "https://api.bitbucket.org/2.0/repositories/DarkRevenant/speedup/downloads/SpeedUp_1.3.0.7z",
+      "filename": "SpeedUp_1.3.0.7z",
+      "archiveRoot": "SpeedUp",
+      "bytes": 37578,
+      "sha256": "08b2e3776c674ac6a31af6ade01ec8097b7ef31c9e218994e1bbc8ec1277124d"
+    },
+    {
+      "id": "secretsofthefrontier",
+      "name": "Secrets of the Frontier",
+      "author": "Inventor Raccoon",
+      "version": "0.15.3",
+      "gameVersion": "0.98.5a-RC9",
+      "dependencies": [
+        "lw_lazylib",
+        "shaderLib",
+        "lunalib",
+        "MagicLib"
+      ],
+      "published": "2026-11-24T21:22:41Z",
+      "prerelease": false,
+      "source": "https://github.com/InventRaccoon/secrets-of-the-frontier/releases/tag/v0.15.3",
+      "url": "https://github.com/InventRaccoon/secrets-of-the-frontier/releases/download/v0.15.3/Secrets.of.the.Frontier.0.15.3.zip",
+      "filename": "Secrets.of.the.Frontier.0.15.3.zip",
+      "archiveRoot": "Secrets of the Frontier 0.15.3",
+      "bytes": 21447507,
+      "sha256": "6afd49686d6462888e4ff33eac983878bb719503b9c094b5718434984a01fb22"
+    }
+  ]
+}

@@ -19,7 +19,11 @@ from hud_text import API as HUD_API, CLASSES as HUD
 from fleet_terms import BY_ID, BY_SOURCE
 from manual_text import MANUAL_HASHES, render_manual
 from missions import render_missions
+from locale_data import apply_csv, apply_display_strings
+from ui_text import reviewed as reviewed_ui
+from base_ui_extra import reviewed as additional_ui
 from sector_terms import render_sector
+from strategic_ui import CLASSES as STRATEGIC_UI, API_CLASSES as STRATEGIC_API, API_TARGETS as STRATEGIC_API_TARGETS
 from variant_text import render_variants
 from patch import FILES, TOKEN, atomic_write, digest, fit_fonts, keep_placeholders, patch_jar, patch_json, require
 from reviewed_core import NAMES, select
@@ -144,20 +148,29 @@ def build(core, output):
         require(digest(data) == expected, f"Unexpected clean RC9 file: {rel}")
         source[rel] = data
     classes = CLASSES | CAMPAIGN_CLASSES
-    for group in (COMBAT_UI, HUD, indexed_tutorial(source["starfarer_obf.jar"])):
+    for name, replacements in additional_ui("starfarer_obf.jar", source["starfarer_obf.jar"]).items():
+        classes[name] = replacements | classes.get(name, {})
+    for group in (reviewed_ui("starfarer_obf.jar", source["starfarer_obf.jar"]),
+                  COMBAT_UI, HUD, indexed_tutorial(source["starfarer_obf.jar"]), STRATEGIC_UI):
         for name, replacements in group.items():
             classes[name] = classes.get(name, {}) | replacements
     api = API_CLASSES | CAMPAIGN_API
+    for name, replacements in additional_ui("starfarer.api.jar", source["starfarer.api.jar"]).items():
+        api[name] = replacements | api.get(name, {})
+    for name, replacements in reviewed_ui("starfarer.api.jar", source["starfarer.api.jar"]).items():
+        api[name] = replacements | api.get(name, {})
     for name, replacements in HUD_API.items():
+        api[name] = api.get(name, {}) | replacements
+    for name, replacements in STRATEGIC_API.items():
         api[name] = api.get(name, {}) | replacements
     token_class = "api/impl/campaign/CoreRuleTokenReplacementGeneratorImpl"
     api[token_class] = api.get(token_class, {}) | TOKENS
     processed = {
         "starfarer_obf.jar": patch_jar(source["starfarer_obf.jar"], classes,
                                        helpers=compile_helpers(core), hook_targets=TARGETS, hooks=display_hooks),
-        "starfarer.api.jar": patch_jar(source["starfarer.api.jar"], api, hook_targets=(DIALOG,), hooks=display_hooks),
+        "starfarer.api.jar": patch_jar(source["starfarer.api.jar"], api, hook_targets=(DIALOG, *STRATEGIC_API_TARGETS), hooks=display_hooks),
         "data/strings/tips.json": patch_json(source["data/strings/tips.json"], tips=TIPS),
-        "data/strings/strings.json": patch_json(source["data/strings/strings.json"], keyed=STRINGS),
+        "data/strings/strings.json": apply_display_strings(patch_json(source["data/strings/strings.json"], keyed=STRINGS)),
         "data/strings/tooltips.json": patch_tooltips(source["data/strings/tooltips.json"]),
         "data/campaign/rules.csv": patch_start(source["data/campaign/rules.csv"]),
     }
@@ -180,6 +193,7 @@ def build(core, output):
             processed[name] = rendered
     require(set(translations) <= set(seen), f"Reviewed CSV references missing: {set(translations) - set(seen)}")
     print(f"Reviewed CSV references: {sum(seen.values())}")
+    apply_csv(core, processed)
 
     for name, data in processed.items():
         atomic_write(output / name, data)

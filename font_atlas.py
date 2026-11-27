@@ -107,9 +107,10 @@ def extend_font(source, lines, page, original_size, start_row, display, body):
     return lines[:characters_end] + glyphs + lines[characters_end:], page, y + line_height + 1, len(glyphs)
 
 
-def extend_all(source, target, display, body):
+def extend_all(source, target, display, body, font_names=None):
     groups = defaultdict(list)
-    for path in sorted(source.glob("*.fnt")):
+    inputs = source.glob("*.fnt") if font_names is None else (source / name for name in font_names)
+    for path in sorted(inputs):
         text = path.read_bytes().decode("cp1252")
         name = ATLAS.search(text)[1]
         if Path(name).name != name:

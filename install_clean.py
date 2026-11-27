@@ -29,7 +29,9 @@ def prepare(core, state, display, body):
         overlay = stage / "candidate"
         build(core, overlay)
         font_overlay = overlay / "graphics" / "fonts"
-        count, _ = extend_all(fonts, font_overlay, display, body)
+        font_names = [path.name for path in map(Path, expected) if path.parent == Path("graphics/fonts")
+                      and path.suffix == ".fnt"]
+        count, _ = extend_all(fonts, font_overlay, display, body, font_names=font_names)
         launcher_buttons(core / "graphics/ui", overlay / "graphics/ui", display)
         require(count > 0, "No original font files found")
 

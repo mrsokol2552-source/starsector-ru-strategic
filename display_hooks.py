@@ -4,6 +4,7 @@ from pathlib import Path
 from struct import pack
 import subprocess
 from tempfile import TemporaryDirectory
+from strategic_ui import API_TARGETS as STRATEGIC_API_TARGETS, TARGETS as STRATEGIC_TARGETS, strategic_hooks
 
 PACKAGE = "ru/starsector/localization/"
 CHARACTER = "com/fs/starfarer/campaign/save/oooO.class"
@@ -17,12 +18,19 @@ DIFFICULTY = "com/fs/starfarer/title/Object/I.class"
 VARIANT = "com/fs/starfarer/loading/specs/HullVariantSpec.class"
 DIALOG = "com/fs/starfarer/api/impl/campaign/CoreRuleTokenReplacementGeneratorImpl.class"
 TARGETS.update((DIFFICULTY, VARIANT))
+TARGETS.update(STRATEGIC_TARGETS)
 
 
 def compile_helpers(core):
     compiler = core.parent / "jre/bin/javac.exe"
     source = Path(__file__).resolve().parent
     names = ("HonorificSelector", "WeaponLabels", "DisplayText")
+    packaged = source / "installer-adapters"
+    if packaged.is_dir():
+        classes = {PACKAGE + name + ".class": (packaged / (name + ".class")).read_bytes() for name in names}
+        if any(not data.startswith(b"\xca\xfe\xba\xbe") for data in classes.values()):
+            raise ValueError("Invalid packaged localization adapter")
+        return classes
     with TemporaryDirectory() as directory:
         subprocess.run([str(compiler), "--release", "8", "-encoding", "UTF-8", "-g:none",
                         "-classpath", str(core / "*"), "-d", directory,
@@ -79,6 +87,8 @@ def replace_formatter(body, constants, target, call):
 
 
 def display_hooks(name, pool, body, pool_count, appended, constants):
+    if name in STRATEGIC_TARGETS or name in STRATEGIC_API_TARGETS:
+        body = strategic_hooks(name, body, pool_count, appended, method_ref, replace_site, utf8)
     if name == CHARACTER:
         parent = "com/fs/starfarer/ui/returnsuper"
         selector = PACKAGE + "HonorificSelector"

@@ -90,6 +90,11 @@ CAMPAIGN_CLASSES = {
 }
 
 CAMPAIGN_API = {
+    "api/impl/campaign/FleetInteractionDialogPluginImpl": {
+        "fleet": "флот", "ship": "корабль", "fighter wing": "авиакрыло",
+        "Your forces were": "Ваши силы", "Your side was": "Ваши силы и союзники",
+        " forces": " (боевые силы)", " and their allies": " и союзники",
+    },
     "api/impl/campaign/rulecmd/AddRemoveCommodity": {
         "Gained ": "Получено: ",
         "Lost ": "Потеряно: ",

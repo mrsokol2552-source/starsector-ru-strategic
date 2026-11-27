@@ -1,6 +1,8 @@
 import java.io.InputStream;
+import java.awt.Color;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
+import java.lang.reflect.Proxy;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
@@ -9,14 +11,68 @@ import java.util.List;
 import java.util.Objects;
 import java.util.regex.Pattern;
 import org.json.JSONArray;
+import com.fs.starfarer.api.Global;
+import com.fs.starfarer.api.SettingsAPI;
+import com.fs.starfarer.api.util.Misc;
 
 class VerifyRules {
     private static final List<String> PROGRAM_FIELDS = List.of(
         "id", "trigger", "conditions"
     );
-    private static final Pattern START_TOOLTIP = Pattern.compile(
-        "(?m)^(\\h*SetTooltip\\h+ngc\\w+\\h+)\"(?:\\\\.|[^\"\\\\\\r\\n])*\"(\\h*)$"
-    );
+    private static final Pattern SUBSTITUTION = Pattern.compile("\\$[\\w.]+|%(?:\\d+\\$)?[sd%]|\\\\[ntr]");
+
+    private static boolean textArgument(String command, int index) {
+        return switch (command) {
+            case "AddText", "AddTextSmall" -> index == 0;
+            case "SetTooltip", "SetOptionText" -> index == 1;
+            case "SetStoryOption" -> index == 4;
+            case "AddBarEvent" -> index == 1 || index == 2;
+            case "Highlight", "SetTextHighlights" -> index >= 0;
+            case "SetTooltipHighlights" -> index >= 1;
+            default -> false;
+        };
+    }
+
+    private static void compareScript(String id, String before, String after) {
+        if (before.equals(after)) return;
+        String[] oldLines = before.split("\\R", -1);
+        String[] newLines = after.split("\\R", -1);
+        if (oldLines.length != newLines.length) throw new IllegalStateException("Rule line count changed: " + id);
+        for (int line = 0; line < oldLines.length; line++) {
+            if (oldLines[line].equals(newLines[line])) continue;
+            var oldTokens = Misc.tokenize(oldLines[line]);
+            var newTokens = Misc.tokenize(newLines[line]);
+            String location = id + "/" + (line + 1);
+            if (oldTokens.size() != newTokens.size() || oldTokens.isEmpty()) {
+                throw new IllegalStateException("Rule argument count changed: " + location);
+            }
+            String command = oldTokens.get(0).string;
+            for (int i = 0; i < oldTokens.size(); i++) {
+                var a = oldTokens.get(i);
+                var b = newTokens.get(i);
+                if (a.type != b.type) throw new IllegalStateException("Rule token type changed: " + location);
+                if (Objects.equals(a.string, b.string)) continue;
+                if (!a.isLiteral() || !textArgument(command, i - 1)) {
+                    throw new IllegalStateException("Rule command or non-display argument changed: " + location);
+                }
+                var oldVars = SUBSTITUTION.matcher(a.string).results().map(m -> m.group()).toList();
+                var newVars = SUBSTITUTION.matcher(b.string).results().map(m -> m.group()).toList();
+                if (!oldVars.equals(newVars)) throw new IllegalStateException("Rule substitutions changed: " + location);
+            }
+        }
+    }
+
+    private static void initializeTokenizer() {
+        // Misc reads UI colors and numeric defaults once, before its independent tokenizer can be called.
+        Global.setSettings((SettingsAPI) Proxy.newProxyInstance(VerifyRules.class.getClassLoader(),
+            new Class<?>[]{SettingsAPI.class}, (proxy, method, args) -> switch (method.getName()) {
+                case "getBoolean" -> false;
+                case "getColor" -> Color.WHITE;
+                case "getFloat" -> 1.0f;
+                case "getInt" -> 1;
+                default -> throw new UnsupportedOperationException(method.toString());
+            }));
+    }
 
     private static JSONArray load(Path path) throws Exception {
         var loading = Class.forName("com.fs.starfarer.loading.LoadingUtils");
@@ -60,6 +116,7 @@ class VerifyRules {
         if (args.length != 2) {
             throw new IllegalArgumentException("Pass the prior and translated rules CSV paths");
         }
+        initializeTokenizer();
         var baseline = load(Path.of(args[0]));
         var translated = load(Path.of(args[1]));
         if (baseline.length() != translated.length()) {
@@ -75,19 +132,7 @@ class VerifyRules {
                     throw new IllegalStateException("Rule " + id + " changed program field " + field);
                 }
             }
-            String script = prior.optString("script");
-            String updated = after.optString("script");
-            if (!script.equals(updated) && id.startsWith("ngc")) {
-                script = START_TOOLTIP.matcher(script).replaceAll("$1~$2");
-                updated = START_TOOLTIP.matcher(updated).replaceAll("$1~$2");
-                if (id.equals("ngcKitePicked") || id.equals("ngcMercPicked")) {
-                    script = script.replace("AddTextSmall \"Acquired level 1 officer\" good",
-                                            "AddTextSmall \"К вам присоединился офицер 1-го уровня\" good")
-                                   .replace("SetTextHighlights \"level 1 officer\"",
-                                            "SetTextHighlights \"офицер 1-го уровня\"");
-                }
-            }
-            if (!script.equals(updated)) throw new IllegalStateException("Rule " + id + " changed a script command");
+            compareScript(id, prior.optString("script"), after.optString("script"));
             if (!optionIds(prior.optString("options")).equals(optionIds(after.optString("options")))) {
                 throw new IllegalStateException("Rule " + id + " changed option order or identifiers");
             }

@@ -1,6 +1,22 @@
 """Combat HUD, fleet status, pause menu and after-action reports."""
 
 CLASSES = {
+    "campaign/CampaignState": {"Game paused": "Пауза", "Game resumed": "Время идёт"},
+    "coreui/voidnew": {"Game paused": "Пауза", "Game resumed": "Время идёт"},
+    "campaign/ui/whilesuper": {"cycle": "цикл"},
+    "campaign/comms/OOoO": {"Planets": "Планеты", "Factions": "Фракции", "Intel": "Сводки"},
+    "campaign/comms/v2/super": {"New!": "Новое!"},
+    "campaign/ui/intel/SelectedFactionInfo": {
+        "Select a faction to view detailed information": "Выберите фракцию, чтобы открыть её досье",
+        "Attitude: ": "Отношение: ", "Known allies": "Известные союзники",
+        "Known enemies": "Известные противники", "No known allies": "Известных союзников нет",
+        "No known enemies": "Известных противников нет",
+    },
+    "campaign/ui/intel/String": {
+        "Illegal commodities": "Запрещённые товары", "Illegal commodities: none": "Запрещённых товаров нет",
+    },
+    "coreui/oOOO/R": {"Starscape": "Карта звёзд", "Fuel range": "Запас хода",
+                      "Show fuel range": "Показать запас хода"},
     "E/new/B": {"NO ACTIVE SYSTEM": "НЕТ АКТИВНОЙ СИСТЕМЫ", "READY": "ГОТОВО", "ACTIVE": "АКТИВНО"},
     "E/new/E": {"replacement rate: ": "Пополнение: ", "      orders: regroup": "      Приказ: сбор",
                 "      orders: engage": "      Приказ: атака"},
@@ -89,6 +105,38 @@ CLASSES = {
 }
 
 API = {
+    "api/campaign/RepLevel": {
+        "Vengeful": "Непримиримое", "Hostile": "Враждебное", "Inhospitable": "Неприязненное",
+        "Suspicious": "Подозрительное", "Neutral": "Нейтральное", "Favorable": "Благосклонное",
+        "Welcoming": "Радушное", "Friendly": "Дружественное", "Cooperative": "Союзническое",
+    },
+    "api/impl/campaign/intel/PersonBountyIntel": {
+        "Faction: ": "Фракция: ", "remaining": "до окончания", "days": "дн.", "day": "дн.",
+        "%s reward, %s ": "Награда %s, срок %s ", " remaining": " до окончания",
+        "Personal Bounty": "Охота за головой", "Personal Bounty - ": "Разыскивается: ",
+        "Bounty Completed - ": "Заказ выполнен: ", "Bounty Ended - ": "Заказ закрыт: ",
+        " posted a bounty for bringing ": " объявляет награду за поимку цели: ",
+        "a notorious pirate": "опасный пират", "located in": "находится в районе",
+        "hiding out near": "скрывается неподалёку от", "hiding out in": "скрывается в районе",
+        "She is": "Она", "He is": "Он", " rumored to be ": ", по слухам, ",
+        ", to justice.": ".",
+    },
+    "api/impl/campaign/intel/AnalyzeEntityMissionIntel": {
+        "Faction: ": "Фракция: ", "Analyze ": "Обследовать: ", "to complete": "до окончания",
+    },
+    "api/impl/campaign/intel/SurveyPlanetMissionIntel": {
+        "Faction: ": "Фракция: ", "Survey ": "Изучить: ", "to complete": "до окончания",
+    },
+    "api/impl/campaign/intel/SystemBountyIntel": {
+        "Faction: ": "Фракция: ", "remaining": "до окончания", "System Bounty": "Награды в системе",
+        "System Bounty - ": "Награды в системе: ", "Bounty Ended - ": "Заказ закрыт: ",
+    },
+    "api/impl/campaign/intel/BaseIntelPlugin": {
+        "days": "дн.", "day": "дн.", "Delete log entry": "Удалить запись",
+        "Log entry added ": "Запись добавлена ", " ago.": " назад.",
+    },
+    "api/impl/campaign/intel/ProcurementMissionIntel": {"Faction: ": "Фракция: ", "to complete": "до окончания"},
+    "api/impl/campaign/intel/bar/events/DeliveryMissionIntel": {"Faction: ": "Фракция: ", "to complete": "до окончания"},
     "api/impl/combat/CRPluginImpl": {
         "crew skill bonus": "Подготовка экипажа", "Basic maintenance": "Базовое обслуживание", "crew understrength": "Нехватка экипажа",
         "Crew understrength": "Нехватка экипажа", "Combat Readiness ": "Боеготовность ", "Shields offline": "Щиты отключены",

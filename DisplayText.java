@@ -1,11 +1,38 @@
 package ru.starsector.localization;
 
 import com.fs.starfarer.api.combat.ShipVariantAPI;
+import com.fs.starfarer.api.campaign.CampaignClockAPI;
 import java.util.Locale;
 import java.util.Map;
 
 public final class DisplayText {
     private DisplayText() {}
+
+    public static String hudMonth(CampaignClockAPI clock) {
+        int month = clock.getMonth();
+        return month < 10 ? "0" + month : Integer.toString(month);
+    }
+
+    public static String factionName(String name, String organization) {
+        return organization + " " + name;
+    }
+
+    public static StringBuilder appendWorld(StringBuilder type, String englishSuffix) {
+        if (type.length() > 0 && Character.UnicodeScript.of(type.codePointBefore(type.length())) == Character.UnicodeScript.CYRILLIC) {
+            return type;
+        }
+        return type.append(englishSuffix);
+    }
+
+    public static StringBuilder appendStoryKind(StringBuilder text, String kind) {
+        return text.append("story".equalsIgnoreCase(kind) ? "сюжетное" : kind);
+    }
+
+    public static String factionExample(String faction, String ship, String verb, String article, String indefinite) {
+        String forms = article.isEmpty() ? "без the" : article;
+        return "Курьер «" + ship + "» сообщает: фракция «" + faction
+                + "» взяла под контроль систему Корвус.\nАнглийские формы: " + forms + ", " + verb + ", " + indefinite + ".";
+    }
 
     public static String difficulty(String value) {
         switch (value) {

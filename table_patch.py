@@ -10,6 +10,7 @@ import re
 from catalog import TABLE_COLUMNS, VISIBLE_OPTION, csv_text, display_text, identity, read_items
 from draft_llm import validate
 from patch import atomic_write, fit_fonts, require
+from rule_text import replace_arguments
 
 
 def change_text(text, scope, translations, seen):
@@ -66,6 +67,14 @@ def render_table(raw, filename, wanted_fields, translations, seen):
                     continue
                 if name == "options":
                     row[index] = change_options(row[index], (filename, name), translations, seen)
+                elif name == "script":
+                    def translated(arg):
+                        result = change_text(arg.text, (filename, name), translations, seen)
+                        if result == arg.text:
+                            return result
+                        # Keep the rule tokenizer inside the same quoted argument.
+                        return re.sub(r'(?<!\\)"', r'\\"', result)
+                    row[index] = replace_arguments(row[index], translated)
                 else:
                     row[index] = change_text(row[index], (filename, name), translations, seen)
         if original == row:

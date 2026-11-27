@@ -11,12 +11,13 @@ import re
 from zipfile import ZipFile
 
 from patch import ENTRY_SIZE
+from rule_text import arguments
 
 RULES = "data/campaign/rules.csv"
 DESCRIPTIONS = "data/strings/descriptions.csv"
 TABLE_COLUMNS = {
-    RULES: ("text", "options"),
-    "data/campaign/rules/askoniaCrisis2.csv": ("text", "options"),
+    RULES: ("text", "options", "script"),
+    "data/campaign/rules/askoniaCrisis2.csv": ("text", "options", "script"),
     DESCRIPTIONS: ("text1", "text2", "text3", "text4", "text5"),
     "data/campaign/abilities.csv": ("name", "desc"),
     "data/campaign/commodities.csv": ("name", "desc"),
@@ -27,7 +28,7 @@ TABLE_COLUMNS = {
     "data/campaign/reports.csv": ("subject", "summary", "assessment"),
     "data/characters/personalities.csv": ("name", "desc"),
     "data/characters/skills/aptitude_data.csv": ("name", "description"),
-    "data/characters/skills/skill_data.csv": ("name", "description"),
+    "data/characters/skills/skill_data.csv": ("name", "description", "author"),
     "data/hullmods/hull_mods.csv": ("name", "desc", "short", "sModDesc"),
     "data/hulls/ship_data.csv": ("designation", "logistics n/a reason"),
     "data/hulls/wing_data.csv": ("role desc",),
@@ -113,7 +114,11 @@ def csv_entries(core, rel, columns):
                 value = row.get(col)
                 if not value or not value.strip():
                     continue
-                if col == "options":
+                if col == "script":
+                    for arg in arguments(value):
+                        yield entry({**where, "column": col, "command": arg.command, "argument": arg.number,
+                                     "script_line": arg.line}, arg.text, confidence="visible")
+                elif col == "options":
                     for number, line in enumerate(value.splitlines(), 1):
                         match = VISIBLE_OPTION.fullmatch(line)
                         if match and match["label"].strip():
