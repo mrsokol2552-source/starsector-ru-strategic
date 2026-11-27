@@ -14,6 +14,7 @@ import re
 from tempfile import NamedTemporaryFile
 from zipfile import ZipFile
 
+from pet_ui_hooks import TARGETS as PET_DISPLAY_CLASSES, patch_display
 from rule_text import replace_arguments
 
 ROOT = Path(__file__).resolve().parent
@@ -144,7 +145,7 @@ def json_data(data, spec, change):
     return ("".join(out) + text[start:]).encode("utf-8", "surrogateescape")
 
 
-def class_data(data, chosen, change):
+def class_data(data, chosen, change, display_class=None):
     count = int.from_bytes(data[8:10], "big")
     pos = 10
     i = 1
@@ -177,8 +178,11 @@ def class_data(data, chosen, change):
             raise ValueError("Строка не помещается в constant pool")
         pool[offset:offset + 2] = (count + len(added)).to_bytes(2, "big")
         added.append(b"\x01" + len(encoded).to_bytes(2, "big") + encoded)
+    body = patch_display(display_class, data[pos:], count, added) if display_class else data[pos:]
+    if count + len(added) > 65535:
+        raise ValueError("Переполнен constant pool")
     pool[8:10] = (count + len(added)).to_bytes(2, "big")
-    return bytes(pool) + b"".join(added) + data[pos:]
+    return bytes(pool) + b"".join(added) + body
 
 
 def jar_data(data, spec, change):
@@ -187,11 +191,25 @@ def jar_data(data, spec, change):
     with ZipFile(BytesIO(data)) as source, ZipFile(output, "w") as target:
         for entry in source.infolist():
             content = source.read(entry)
-            chosen = spec["classes"].get(entry.filename)
-            if chosen:
-                revised = class_data(content, set(chosen), change)
-                different |= revised != content
-                content = revised
+            chosen = set(spec["classes"].get(entry.filename, ()))
+            scoped = set(spec.get("scoped", {}).get(entry.filename, ()))
+            display_class = entry.filename if spec.get("pet_display") and entry.filename in PET_DISPLAY_CLASSES else None
+            if scoped:
+                def change_class(text):
+                    if text_key(text) not in scoped:
+                        return change(text)
+                    key = entry.filename + "\0" + text
+                    revised = change(key)
+                    if revised == key:
+                        raise ValueError(f"Отсутствует перевод строки интерфейса: {entry.filename}")
+                    return revised
+                revised = class_data(content, chosen | scoped, change_class, display_class)
+            elif chosen or display_class:
+                revised = class_data(content, chosen, change, display_class)
+            else:
+                revised = content
+            different |= revised != content
+            content = revised
             # Preserve original metadata and store deterministically across zlib versions.
             entry.compress_type = 0
             target.writestr(entry, content)

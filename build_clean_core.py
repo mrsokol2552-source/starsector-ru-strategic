@@ -21,7 +21,12 @@ from manual_text import MANUAL_HASHES, render_manual
 from missions import render_missions
 from locale_data import apply_csv, apply_display_strings
 from logistics_ui import CLASSES as LOGISTICS_UI
+from intel_ui import API_CLASSES as INTEL_API, API_HOOK_TARGETS as INTEL_API_TARGETS
+from intel_ui import CLASSES as INTEL_UI, OBF_HOOK_TARGETS as INTEL_TARGETS, apply_hooks as intel_hooks
+from notification_ui import CLASSES as NOTIFICATIONS, API_CLASSES as API_NOTIFICATIONS
+from refit_ui import CLASSES as REFIT_UI, API_CLASSES as REFIT_API
 from ui_text import reviewed as reviewed_ui
+from colony_ui import CLASSES as COLONY_UI, API_CLASSES as COLONY_API
 from base_ui_extra import reviewed as additional_ui
 from sector_terms import render_sector
 from strategic_ui import CLASSES as STRATEGIC_UI, API_CLASSES as STRATEGIC_API, API_TARGETS as STRATEGIC_API_TARGETS
@@ -142,6 +147,11 @@ def patch_start(data):
     return result.encode("utf-8", errors="surrogateescape")
 
 
+def localized_hooks(name, pool, body, pool_count, appended, constants):
+    pool, body = display_hooks(name, pool, body, pool_count, appended, constants)
+    return intel_hooks(name, pool, body, pool_count, appended, constants)
+
+
 def build(core, output):
     source = {}
     for rel, expected in EXPECTED.items():
@@ -152,7 +162,7 @@ def build(core, output):
     for name, replacements in additional_ui("starfarer_obf.jar", source["starfarer_obf.jar"]).items():
         classes[name] = replacements | classes.get(name, {})
     for group in (reviewed_ui("starfarer_obf.jar", source["starfarer_obf.jar"]),
-                  COMBAT_UI, HUD, indexed_tutorial(source["starfarer_obf.jar"]), STRATEGIC_UI, LOGISTICS_UI):
+                  COMBAT_UI, HUD, indexed_tutorial(source["starfarer_obf.jar"]), STRATEGIC_UI, LOGISTICS_UI, COLONY_UI, REFIT_UI, INTEL_UI, NOTIFICATIONS):
         for name, replacements in group.items():
             classes[name] = classes.get(name, {}) | replacements
     api = API_CLASSES | CAMPAIGN_API
@@ -162,14 +172,19 @@ def build(core, output):
         api[name] = replacements | api.get(name, {})
     for name, replacements in HUD_API.items():
         api[name] = api.get(name, {}) | replacements
-    for name, replacements in STRATEGIC_API.items():
+    for group in (STRATEGIC_API, REFIT_API, INTEL_API, API_NOTIFICATIONS):
+        for name, replacements in group.items():
+            api[name] = api.get(name, {}) | replacements
+    for name, replacements in COLONY_API.items():
         api[name] = api.get(name, {}) | replacements
     token_class = "api/impl/campaign/CoreRuleTokenReplacementGeneratorImpl"
     api[token_class] = api.get(token_class, {}) | TOKENS
     processed = {
         "starfarer_obf.jar": patch_jar(source["starfarer_obf.jar"], classes,
-                                       helpers=compile_helpers(core), hook_targets=TARGETS, hooks=display_hooks),
-        "starfarer.api.jar": patch_jar(source["starfarer.api.jar"], api, hook_targets=(DIALOG, *STRATEGIC_API_TARGETS), hooks=display_hooks),
+                                       helpers=compile_helpers(core), hook_targets=TARGETS | INTEL_TARGETS,
+                                       hooks=localized_hooks),
+        "starfarer.api.jar": patch_jar(source["starfarer.api.jar"], api, hook_targets={DIALOG, *STRATEGIC_API_TARGETS, *INTEL_API_TARGETS},
+                                       hooks=localized_hooks),
         "data/strings/tips.json": patch_json(source["data/strings/tips.json"], tips=TIPS),
         "data/strings/strings.json": apply_display_strings(patch_json(source["data/strings/strings.json"], keyed=STRINGS)),
         "data/strings/tooltips.json": patch_tooltips(source["data/strings/tooltips.json"]),
