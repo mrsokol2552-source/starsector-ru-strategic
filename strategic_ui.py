@@ -84,6 +84,123 @@ API_CLASSES.update({
     },
 })
 
+# These labels are local to the save cards. Unit abbreviations work with every value.
+SAVE_CARD = {
+    "Cycle ": "Цикл ", "Month ": "Месяц ", "Day ": "День ",
+    "EEE, MMM d, yyyy, hh:mm a": "dd.MM.yyyy HH:mm",
+    "Incompatible with enabled mods": "Несовместимо с активными модами",
+    "Mod compatibility warning": "Состав модов изменился",
+}
+CLASSES.update({
+    "campaign/save/LoadGameDialog$o": {
+        **SAVE_CARD,
+        "   <<< CURRENT SLOT": "   <<< ТЕКУЩАЯ ЯЧЕЙКА", "<<< CURRENT SLOT": "<<< ТЕКУЩАЯ ЯЧЕЙКА",
+        "AUTO": "АВТО", "easy": "лёгкая", ", easy": ", лёгкая", "Survival mode": "Режим выживания",
+        "minute": "мин", "minutes": "мин", "hour": "ч", "hours": "ч", "day": "дн", "days": "дн",
+        " ago": " назад",
+    },
+    "campaign/save/LoadGameDialogOld$o": {
+        **SAVE_CARD, "Level %d": "Уровень %d", "Save date: ": "Дата сохранения: ", "Difficulty: ": "Сложность: ",
+    },
+    "ui/newui/W$3": {"Right-click to assign another ability": "ПКМ — назначить другое действие"},
+    **{name: {"Press %s for more info": "%s — подробнее", "Press %s to hide": "%s — свернуть"}
+       for name in ("ui/impl/StandardTooltipV2", "ui/impl/CargoTooltipFactory$2", "ui/impl/CargoTooltipFactory$2$1")},
+})
+
+ABILITY_CLASSES = "api/impl/campaign/abilities/"
+ABILITY_STATES = {" (off)": " (выкл.)", " (on)": " (вкл.)"}
+API_CLASSES.update({
+    ABILITY_CLASSES + "BaseDurationAbility": {
+        "Disables the following abilities while active:": "На время действия блокирует:",
+        "Expand tooltip to view conflicting abilities": "Разверните подсказку, чтобы увидеть несовместимые действия",
+    },
+    ABILITY_CLASSES + "BaseToggleAbility": {
+        "Interrupts the following abilities when activated:": "При включении прерывает:",
+        "Expand tooltip to view conflicting abilities": "Разверните подсказку, чтобы увидеть несовместимые действия",
+    },
+    ABILITY_CLASSES + "SustainedBurnAbility": {
+        **ABILITY_STATES, "Sustained burn": "Постоянное ускорение", "Sustained Burn": "Постоянное ускорение",
+        "Switch the drives of all ships in the fleet to a mode suited for long-distance travel. The fleet has to stop briefly to make the switch-over. ":
+            "Переводит двигатели флота в режим дальнего хода. Для переключения флоту нужно ненадолго остановиться.",
+        "Increases the maximum burn level by %s, at the expense of lower acceleration, especially in the direction of the fleet's movement. Also increases the range at which the fleet can be detected by %s.":
+            "Повышает максимальную скорость хода на %s. Флот разгоняется медленнее, особенно по ходу движения, и заметен с расстояния на %s больше обычного.",
+        "The burn level increase does not apply to flat burn bonuses, such as those from Nav Buoys or tugs.":
+            "Фиксированные прибавки к скорости хода от навигационных буёв и буксиров не умножаются.",
+        "Out of fuel.": "Закончилось топливо.",
+    },
+    ABILITY_CLASSES + "GoDarkAbility": {
+        **ABILITY_STATES, "Going dark": "Переход на скрытный ход",
+        "Turns off all non-essential systems, reducing the range at which the fleet can be detected by %s and forcing the fleet to %s*.":
+            "Отключает вспомогательные системы. Дальность обнаружения флота снижается на %s, а флот вынужден %s*.",
+        "move slowly": "идти малым ходом",
+        "*A fleet is considered slow-moving at a burn level of half that of its slowest ship.":
+            "*Скорость малого хода равна половине скорости самого медленного корабля флота.",
+    },
+    ABILITY_CLASSES + "GraviticScanAbility": {
+        **ABILITY_STATES, "Neutrino detector activated": "Детектор нейтрино включён",
+        "Gravimetric scan": "Гравиметрическое сканирование",
+        "Reconfigures the fleet's drive field to act as a neutrino detector, allowing detection of human-made artifacts - and occasionally fleets - at extreme ranges. ":
+            "Перенастраивает поле двигателей флота для обнаружения нейтрино. Позволяет засечь рукотворные объекты, а иногда и флоты, с огромного расстояния.",
+        "Notoriously unreliable and almost guaranteed to produce numerous false readings.":
+            "Обнаружение ненадёжно. Ложные сигналы будут появляться часто.",
+        "Cannot activate while inside slipstream.": "Нельзя включить внутри гиперпотока.",
+    },
+    ABILITY_CLASSES + "ReversePolarityToggle": {
+        **ABILITY_STATES, "Reverse Polarity": "Смена полярности",
+        "Drive field polarity reversed": "Полярность поля двигателей изменена",
+        "Reverse the polarity of the drive field, causing the fleet to travel against the current of slipstreams.":
+            "Меняет полярность поля двигателей и позволяет идти против гиперпотока.",
+    },
+    ABILITY_CLASSES + "EmergencyBurnAbility": {
+        "Emergency Burn": "Экстренное ускорение", "Emergency burn": "Экстренное ускорение",
+        " suffers damage from Emergency Burn activation": " получает повреждения при экстренном ускорении",
+        "Not enough fuel.": "Недостаточно топлива.",
+        "Prevents combat readiness recovery while active.": "Пока режим действует, боеготовность не восстанавливается.",
+        "Ships with insufficient combat readiness may suffer damage when the ability is activated.":
+            "При включении режима корабли с низкой боеготовностью могут получить повреждения.",
+    },
+    ABILITY_CLASSES + "FractureJumpAbility": {
+        "Transverse Jump": "Поперечный прыжок", "Transverse jump": "Поперечный прыжок",
+        " suffers damage from Transverse Jump activation": " получает повреждения при поперечном прыжке",
+        "Not enough fuel.": "Недостаточно топлива.",
+        "Jumping into a star system is free.": "Прыжок в звёздную систему не расходует топливо.",
+        "Must be near a nascent gravity well.": "Нужно подойти к зарождающемуся гравитационному колодцу.",
+    },
+    ABILITY_CLASSES + "InterdictionPulseAbility": {
+        "Interdiction Pulse": "Импульсный подавитель", "Interdiction pulse": "Импульсный подавитель",
+        "Interdict avoided!": "Подавления удалось избежать!",
+        "Sustained Burn": "Постоянное ускорение", "Emergency Burn": "Экстренное ускорение",
+        "The disruption interrupts any movement-related abilities (such as %s or %s) and prevents their use for some time afterwards. Also interrupts charging interdiction pulses.":
+            "Прерывает действия, связанные с движением (например, «%s» и «%s»), и на время блокирует их. Также сбрасывает зарядку импульсного подавителя.",
+    },
+    ABILITY_CLASSES + "SensorBurstAbility": {
+        "Active sensor burst": "Импульс сенсоров", "move slowly": "идти малым ходом",
+        "Turn off engines to reduce interference and link all sensors in the fleet into a single network.":
+            "Отключает двигатели, чтобы снизить помехи, и объединяет сенсоры флота в одну сеть.",
+    },
+    ABILITY_CLASSES + "RemoteSurveyAbility": {
+        "Remote survey": "Дистанционное обследование",
+        "Remote survey already performed in this star system.": "Дистанционное обследование этой системы уже проведено.",
+        "No suitable planets in the star system.": "В системе нет подходящих планет.",
+    },
+    ABILITY_CLASSES + "TransponderAbility": {
+        **ABILITY_STATES, "Transponder on": "Транспондер включён",
+        "Your identity is revealed and linked to your recent hostile actions!":
+            "Вас опознали и связали с недавними враждебными действиями!",
+        "Transponders transmit identifying information to all fleets within range.":
+            "Транспондер передаёт ваш опознавательный сигнал всем флотам в радиусе действия.",
+        "When the transponder is on, your fleet can be detected at longer range and full information on its composition is available at maximum range.":
+            "С включённым транспондером флот виден с большего расстояния, а состав флота известен наблюдателю сразу после обнаружения.",
+        "Transponder shutdown initiated - use again to deactivate":
+            "Транспондер готов к отключению. Нажмите снова, чтобы его отключить.",
+        "Activating the transponder will reveal your identity - use again to confirm":
+            "Включение транспондера раскроет вашу личность. Нажмите снова для подтверждения.",
+        "Transponder primed - use again to activate":
+            "Транспондер готов. Нажмите снова, чтобы его включить.",
+    },
+})
+
+
 CLASSES.update({
     "campaign/command/F": {
         "Colonies": "Колонии", "Income": "Доходы", "Doctrine & blueprints": "Доктрина и чертежи",
