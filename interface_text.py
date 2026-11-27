@@ -10,8 +10,8 @@ WELCOME = (
 CLASSES = {
     "title/C": {
         "Combat (Basic)": "Основы боя",
-        "Combat (Advanced)": "Продвинутый бой",
-        "Fleet Command": "Командование флотом",
+        "Combat (Advanced)": "Приёмы боя",
+        "Fleet Command": "Тактика флота",
         "Back": "Назад",
         "Continue": "Продолжить",
         "Tutorials": "Обучение",
@@ -199,7 +199,6 @@ CLASSES = {
         "Overwrite": "Перезаписать",
     },
     "campaign/save/oooO": {
-        "graphics/fonts/victor10.fnt": "graphics/fonts/insignia12bold.fnt",
         " Initializing Domain Ident Chip ": " Инициализация идентификатора Домена ",
         "Initializing Domain Ident Chip": "Инициализация идентификатора Домена",
         "Generate": "Случайное имя",

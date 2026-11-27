@@ -11,8 +11,11 @@ import re
 from campaign_text import CAMPAIGN_API, CAMPAIGN_CLASSES
 from catalog import TABLE_COLUMNS, csv_entries
 from clean_text import CLEAN_TOOLTIPS, START_OPTIONS, START_TEXT, START_TOOLTIPS
+from combat_text import CLASSES as COMBAT_UI, TOKENS, indexed_tutorial
 from data_text import STRINGS, TIPS
+from display_hooks import DIALOG, TARGETS, compile_helpers, display_hooks
 from interface_text import API_CLASSES, CLASSES
+from hud_text import API as HUD_API, CLASSES as HUD
 from fleet_terms import BY_ID, BY_SOURCE
 from manual_text import MANUAL_HASHES, render_manual
 from missions import render_missions
@@ -140,9 +143,19 @@ def build(core, output):
         data = (core / rel).read_bytes()
         require(digest(data) == expected, f"Unexpected clean RC9 file: {rel}")
         source[rel] = data
+    classes = CLASSES | CAMPAIGN_CLASSES
+    for group in (COMBAT_UI, HUD, indexed_tutorial(source["starfarer_obf.jar"])):
+        for name, replacements in group.items():
+            classes[name] = classes.get(name, {}) | replacements
+    api = API_CLASSES | CAMPAIGN_API
+    for name, replacements in HUD_API.items():
+        api[name] = api.get(name, {}) | replacements
+    token_class = "api/impl/campaign/CoreRuleTokenReplacementGeneratorImpl"
+    api[token_class] = api.get(token_class, {}) | TOKENS
     processed = {
-        "starfarer_obf.jar": patch_jar(source["starfarer_obf.jar"], CLASSES | CAMPAIGN_CLASSES),
-        "starfarer.api.jar": patch_jar(source["starfarer.api.jar"], API_CLASSES | CAMPAIGN_API),
+        "starfarer_obf.jar": patch_jar(source["starfarer_obf.jar"], classes,
+                                       helpers=compile_helpers(core), hook_targets=TARGETS, hooks=display_hooks),
+        "starfarer.api.jar": patch_jar(source["starfarer.api.jar"], api, hook_targets=(DIALOG,), hooks=display_hooks),
         "data/strings/tips.json": patch_json(source["data/strings/tips.json"], tips=TIPS),
         "data/strings/strings.json": patch_json(source["data/strings/strings.json"], keyed=STRINGS),
         "data/strings/tooltips.json": patch_tooltips(source["data/strings/tooltips.json"]),

@@ -8,6 +8,7 @@ import re
 from statistics import median
 
 from PIL import Image, ImageDraw, ImageFont
+from pixel_cyrillic import ROWS, glyph as pixel_glyph
 
 DISPLAY_BLOB = "9cb20188a07687580312d2099e6c79ca8ecb7b58"
 BODY_BLOB = "7b0910806bc5fb676537ef04cf14bfeef301c593"
@@ -66,6 +67,9 @@ def extend_font(source, lines, page, original_size, start_row, display, body):
     x, y, line_height = 1, start_row, 0
     for cp in needed:
         letter = chr(cp)
+        if monochrome and letter.upper() in ROWS:
+            # Victor renders the original Latin alphabet in small capitals.
+            letter = letter.upper()
         left, top, right, bottom = font.getbbox(letter, anchor="ls")
         glyph_width, glyph_height = max(1, right - left), max(1, bottom - top)
         bitmap = Image.new("L", (glyph_width, glyph_height))
@@ -75,6 +79,11 @@ def extend_font(source, lines, page, original_size, start_row, display, body):
         bitmap = bitmap.resize((glyph_width, glyph_height), Image.Resampling.LANCZOS)
         if monochrome:
             bitmap = bitmap.point(lambda level: 255 if level >= 105 else 0)
+            if height <= 7 and letter in ROWS:
+                bitmap = pixel_glyph(letter)
+                glyph_width, glyph_height = bitmap.size
+                advance = glyph_width + 1
+                left, top = 0, -glyph_height
         if glyph_width + 2 > page.width:
             raise ValueError(f"A glyph is wider than the atlas: {source}")
         if x + glyph_width + 1 > page.width:

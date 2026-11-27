@@ -12,7 +12,10 @@ import org.json.JSONArray;
 
 class VerifyRules {
     private static final List<String> PROGRAM_FIELDS = List.of(
-        "id", "trigger", "conditions", "script"
+        "id", "trigger", "conditions"
+    );
+    private static final Pattern START_TOOLTIP = Pattern.compile(
+        "(?m)^(\\h*SetTooltip\\h+ngc\\w+\\h+)\"(?:\\\\.|[^\"\\\\\\r\\n])*\"(\\h*)$"
     );
 
     private static JSONArray load(Path path) throws Exception {
@@ -72,6 +75,19 @@ class VerifyRules {
                     throw new IllegalStateException("Rule " + id + " changed program field " + field);
                 }
             }
+            String script = prior.optString("script");
+            String updated = after.optString("script");
+            if (!script.equals(updated) && id.startsWith("ngc")) {
+                script = START_TOOLTIP.matcher(script).replaceAll("$1~$2");
+                updated = START_TOOLTIP.matcher(updated).replaceAll("$1~$2");
+                if (id.equals("ngcKitePicked") || id.equals("ngcMercPicked")) {
+                    script = script.replace("AddTextSmall \"Acquired level 1 officer\" good",
+                                            "AddTextSmall \"К вам присоединился офицер 1-го уровня\" good")
+                                   .replace("SetTextHighlights \"level 1 officer\"",
+                                            "SetTextHighlights \"офицер 1-го уровня\"");
+                }
+            }
+            if (!script.equals(updated)) throw new IllegalStateException("Rule " + id + " changed a script command");
             if (!optionIds(prior.optString("options")).equals(optionIds(after.optString("options")))) {
                 throw new IllegalStateException("Rule " + id + " changed option order or identifiers");
             }

@@ -32,7 +32,8 @@ TABLE_COLUMNS = {
     "data/hulls/ship_data.csv": ("designation", "logistics n/a reason"),
     "data/hulls/wing_data.csv": ("role desc",),
     "data/shipsystems/ship_systems.csv": ("name",),
-    "data/weapons/weapon_data.csv": ("name", "primaryRoleStr", "speedStr", "trackingStr", "turnRateStr",
+    # primaryRoleStr is also an internal Codex discriminator. WeaponLabels translates its display sites.
+    "data/weapons/weapon_data.csv": ("name", "speedStr", "trackingStr", "turnRateStr",
                                      "accuracyStr", "customPrimary", "customAncillary"),
 }
 CYRILLIC = re.compile("[\u0400-\u04ff]")

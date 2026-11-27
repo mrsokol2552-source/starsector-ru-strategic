@@ -6,7 +6,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from build_clean_core import build
-from patch import atomic_write, deploy_files, digest, require
+from patch import atomic_write, deploy_files, digest, local_path, require
 
 
 def prepare(core, state, display, body):
@@ -17,6 +17,12 @@ def prepare(core, state, display, body):
     body = verified_font(body, BODY_BLOB)
     state.mkdir(parents=True, exist_ok=True)
     fonts = core / "graphics" / "fonts"
+    expected = {}
+    for line in Path(__file__).with_name("rc9-files.sha256").read_text(encoding="utf-8").splitlines():
+        checksum, name = line.split("  ", 1)
+        require(name not in expected, f"Duplicate baseline entry: {name}")
+        expected[name] = checksum
+        require(digest(local_path(core, name).read_bytes()) == checksum, f"Unexpected clean RC9 file: {name}")
 
     with TemporaryDirectory(prefix=".prepare-", dir=state) as staging:
         stage = Path(staging)
@@ -37,6 +43,9 @@ def prepare(core, state, display, body):
             manifest[relative.as_posix()] = {"before": digest(before), "after": digest(after)}
             atomic_write(stage / "before" / relative, before)
 
+        require(set(expected) == set(manifest), "The overlay and the supported file list differ")
+        require(all(manifest[name]["before"] == checksum for name, checksum in expected.items()),
+                "An original file changed during preparation")
         for filename in manifest:
             atomic_write(state / "before" / filename, (stage / "before" / filename).read_bytes())
             atomic_write(state / "candidate" / filename, (overlay / filename).read_bytes())

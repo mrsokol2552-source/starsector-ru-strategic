@@ -10,7 +10,7 @@ from pathlib import Path
 import re
 from struct import pack
 from tempfile import NamedTemporaryFile
-from zipfile import ZipFile
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 from campaign_text import CAMPAIGN_API, CAMPAIGN_CLASSES
 from data_text import NEW_GAME_RULES, STRINGS, TIPS, TOOLTIPS
@@ -62,7 +62,7 @@ def atomic_write(path, data):
         pending.unlink(missing_ok=True)
 
 
-def patch_class(data, translations, name):
+def patch_class(data, translations, name, hooks=None):
     require(data.startswith(b"\xca\xfe\xba\xbe"), f"Not a class: {name}")
     remaining = {key.encode("utf-8"): (key, value) for key, value in translations.items()}
     pool_count = int.from_bytes(data[8:10], "big")
@@ -131,14 +131,18 @@ def patch_class(data, translations, name):
         require(new_utf8 + 1 < 65534, f"Constant pool overflow in {name}")
         appended.extend((b"\x01" + pack(">H", len(encoded)) + encoded, b"\x08" + pack(">H", new_utf8)))
         body = body.replace(instruction, lead + pack(">H", new_utf8 + 1) + tail)
+    if hooks:
+        output, body = hooks(name, output, body, pool_count, appended, utf8)
     output[8:10] = pack(">H", pool_count + len(appended))
     output.extend(b"".join(appended))
     output.extend(body)
     return bytes(output)
 
 
-def patch_jar(data, translations):
+def patch_jar(data, translations, *, helpers=None, hook_targets=(), hooks=None):
     wanted = {f"com/fs/starfarer/{name}.class": changes for name, changes in translations.items()}
+    for target in hook_targets:
+        wanted.setdefault(target, {})
     result = BytesIO()
     with ZipFile(BytesIO(data)) as original, ZipFile(result, "w") as patched:
         require(set(wanted) <= set(original.namelist()), "A required class is missing")
@@ -147,8 +151,11 @@ def patch_jar(data, translations):
         for entry in original.infolist():
             content = original.read(entry)
             if entry.filename in wanted:
-                content = patch_class(content, wanted[entry.filename], entry.filename)
+                content = patch_class(content, wanted[entry.filename], entry.filename, hooks)
             patched.writestr(entry, content)
+        for path, content in (helpers or {}).items():
+            require(path not in original.namelist(), f"Display helper already exists: {path}")
+            patched.writestr(ZipInfo(path), content, compress_type=ZIP_DEFLATED)
     with ZipFile(result) as patched:
         require(patched.testzip() is None, "The patched JAR failed its CRC check")
     return result.getvalue()

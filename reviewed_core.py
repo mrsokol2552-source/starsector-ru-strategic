@@ -6,10 +6,13 @@ from pathlib import Path
 
 from catalog import read_items
 from draft_llm import validate
+from equipment_names import SYSTEMS, WEAPONS
 from fleet_terms import BY_ID, BY_SOURCE
 from patch import atomic_write, fit_fonts, require
 
 NAMES = {
+    "data/shipsystems/ship_systems.csv": SYSTEMS,
+    "data/weapons/weapon_data.csv": WEAPONS,
     "data/characters/skills/aptitude_data.csv": {
         "combat": "Бой", "leadership": "Командование", "technology": "Технологии", "industry": "Промышленность",
     },
