@@ -20,6 +20,7 @@ from fleet_terms import BY_ID, BY_SOURCE
 from manual_text import MANUAL_HASHES, render_manual
 from missions import render_missions
 from locale_data import apply_csv, apply_display_strings
+from logistics_ui import CLASSES as LOGISTICS_UI
 from ui_text import reviewed as reviewed_ui
 from base_ui_extra import reviewed as additional_ui
 from sector_terms import render_sector
@@ -151,7 +152,7 @@ def build(core, output):
     for name, replacements in additional_ui("starfarer_obf.jar", source["starfarer_obf.jar"]).items():
         classes[name] = replacements | classes.get(name, {})
     for group in (reviewed_ui("starfarer_obf.jar", source["starfarer_obf.jar"]),
-                  COMBAT_UI, HUD, indexed_tutorial(source["starfarer_obf.jar"]), STRATEGIC_UI):
+                  COMBAT_UI, HUD, indexed_tutorial(source["starfarer_obf.jar"]), STRATEGIC_UI, LOGISTICS_UI):
         for name, replacements in group.items():
             classes[name] = classes.get(name, {}) | replacements
     api = API_CLASSES | CAMPAIGN_API
