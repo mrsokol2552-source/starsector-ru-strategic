@@ -1,0 +1,100 @@
+"""Reviewed display terms for ship specifications and officer tooltips in RC9."""
+
+HULLS = "data/hulls/ship_data.csv"
+WINGS = "data/hulls/wing_data.csv"
+OFFICERS = "data/characters/personalities.csv"
+ABILITIES = "data/campaign/abilities.csv"
+
+BY_SOURCE = {
+    (HULLS, "designation"): {
+        "Drone": "Дрон", "Aspect": "Аспект", "Swarm": "Рой",
+        "Shrouded Vortex": "Вихрь из Завесы", "Shrouded Ejecta": "Выброс из Завесы",
+        "Frigate": "Фрегат", "Combat Freighter": "Вооружённый транспорт", "Heavy Frigate": "Тяжёлый фрегат",
+        "Advanced Gunship": "Усовершенствованная канонерка", "Shuttle": "Шаттл", "Gunship": "Канонерка",
+        "Tanker": "Танкер", "Phase Frigate": "Фазовый фрегат", "Tug": "Буксир", "Drone Tender": "База дронов",
+        "Civilian Transport": "Гражданский транспорт", "Droneship": "Беспилотный корабль",
+        "Sinistral Shard": "Левый осколок", "Dextral Shard": "Правый осколок",
+        "Skirmish Unit": "Застрельщик", "Destroyer": "Эсминец", "Light Carrier": "Лёгкий авианосец",
+        "Freighter": "Грузовой транспорт", "Troop Transport": "Десантный транспорт",
+        "Phase Transport": "Фазовый транспорт", "Salvage Rig": "Спасательно-разборочное судно",
+        "Phase Destroyer": "Фазовый эсминец", "Droneship Carrier": "Беспилотный авианосец",
+        "Light Destroyer": "Лёгкий эсминец", "Facet": "Грань", "Overseer Unit": "Координационный корабль",
+        "Assault Unit": "Штурмовой корабль", "Shrouded Tendril": "Щупальце из Завесы",
+        "Light Cruiser": "Лёгкий крейсер", "Cruiser": "Крейсер", "Heavy Cruiser": "Тяжёлый крейсер",
+        "Fast Cruiser": "Быстроходный крейсер", "Phase Cruiser": "Фазовый крейсер",
+        "Fast Carrier": "Быстроходный авианосец", "Missile Cruiser": "Ракетный крейсер",
+        "Carrier": "Авианосец", "Heavy Freighter": "Тяжёлый грузовой транспорт",
+        "Modified Freighter": "Переоборудованный грузовой транспорт",
+        "Phase Tender": "Фазовое судно снабжения", "Droneship Cruiser": "Беспилотный крейсер",
+        "Heavy Droneship": "Тяжёлый беспилотный корабль", "Experimental Cruiser": "Экспериментальный крейсер",
+        "Tesseract": "Тессеракт", "Hive Unit": "Корабль-улей", "Line Unit": "Линейный корабль",
+        "Shrouded Eye": "Око из Завесы", "Shrouded Maelstrom": "Водоворот из Завесы",
+        "Battleship": "Линкор", "Superfreighter": "Сверхтяжёлый транспорт",
+        "Modified Superfreighter": "Переоборудованный сверхтяжёлый транспорт",
+        "Battlecruiser": "Линейный крейсер", "Modified Tanker": "Переоборудованный танкер",
+        "Battlecarrier": "Линейный авианосец", "Drone Battleship": "Беспилотный линкор",
+        "Phase Vessel": "Фазовый корабль", "Dreadnought": "Дредноут",
+        "Drone Battlecruiser": "Беспилотный линейный крейсер", "Fabricator Unit": "Корабль-фабрикатор",
+        "Shrouded Maw": "Пасть из Завесы", "Pod": "Капсула", "Small Orbital Station": "Малая орбитальная станция",
+        "Domain-era Survey Mothership": "Исследовательский корабль-носитель эпохи Домена",
+        "Orbital Station": "Орбитальная станция", "Battlestation": "Боевая станция", "Star Fortress": "Звёздная крепость",
+        "PD Bastion 1": "Бастион ПКО 1", "Station Armour": "Броня станции", "Station Structural Spur": "Опорная балка станции",
+        "Station Extension": "Секция станции", "Weapons Platform": "Орудийная платформа",
+        "Heavy Combat Module": "Тяжёлый боевой модуль", "Heavy Support Module": "Тяжёлый модуль поддержки",
+        "PD Bastion": "Бастион ПКО", "Heavy Citadel": "Тяжёлая цитадель", "Heavy Broadside Module": "Тяжёлый бортовой модуль",
+        "Heavy Station Battery": "Тяжёлая батарея станции", "Light Support Module": "Лёгкий модуль поддержки",
+        "Shield Module": "Щитовой модуль", "Hangar Module": "Ангарный модуль", "Station Battery": "Батарея станции",
+        "Gun Pod, Small": "Малый орудийный модуль", "Gun Pod, Medium": "Средний орудийный модуль",
+        "Gun Pod, Rear": "Кормовой орудийный модуль", "Bow Shield Module": "Носовой щитовой модуль",
+        "Bow Sensor Mast": "Носовая мачта сенсоров", "Remnant Station": "Станция Остатков", "Remnant Nexus": "Узел Остатков",
+        "Remnant Station Armour": "Броня станции Остатков", "Remnant Weapon Platform": "Орудийная платформа Остатков",
+        "Remnant Station Citadel": "Цитадель станции Остатков", "Remnant Station Hangar": "Ангар станции Остатков",
+        "Vambrace Module": "Модуль «Наруч»",
+    },
+    (HULLS, "logistics n/a reason"): {"Not available (drone)": "Недоступно для дрона", "Not available": "Недоступно"},
+    (WINGS, "role desc"): {
+        "Heavy Fighter": "Тяжёлый истребитель", "Support": "Поддержка", "Heavy Interceptor": "Тяжёлый перехватчик",
+        "Fighter": "Истребитель", "Interceptor": "Перехватчик", "Interceptor Drone": "Дрон-перехватчик",
+        "Bomber": "Бомбардировщик", "Drone": "Дрон", "Point Defense": "Противоракетная оборона",
+        "Strike Drone": "Ударный дрон", "Fighter Drone": "Дрон-истребитель", "Transience": "Мимолётность",
+        "Fragments": "Фрагменты",
+    },
+    (OFFICERS, "name"): {
+        "Timid": "Робкий", "Cautious": "Осторожный", "Steady": "Уравновешенный",
+        "Aggressive": "Агрессивный", "Reckless": "Безрассудный",
+    },
+}
+
+BY_ID = {
+    ("data/characters/skills/skill_data.csv", "description"): {
+        "navigation": "Побудь здесь подольше, и это войдёт в привычку. Во сне я двигаюсь именно так. Такое бывает не со всеми. Но со многими.",
+    },
+    ("data/characters/skills/aptitude_data.csv", "description"): {
+        "combat": "Навыки, повышающие боевые возможности вашего флагмана.",
+        "leadership": "Навыки, повышающие боевые возможности флота и его офицеров.",
+        "technology": "Навыки для разведки, скрытного передвижения и повышения боевой эффективности флота и офицеров.",
+        "industry": "Навыки, помогающие флоту экономить ресурсы, переносить повреждения и восполнять потери.",
+    },
+    (OFFICERS, "desc"): {
+        "timid": "Старается любым способом уклониться от прямого столкновения, даже когда командует боевым кораблём.",
+        "cautious": "Предпочитает держаться за пределами досягаемости противника. Если вражеские орудия дальнобойнее, лишь изредка идёт на сближение.",
+        "steady": "Сообразует тактику с обстановкой, сочетая осторожность с решительными действиями.",
+        "aggressive": "Сближается до дистанции, с которой могут стрелять все орудия корабля. Ведёт в бой даже гражданские суда и активно бросает в атаку подчинённые истребители.",
+        "reckless": "Яростно атакует противника и в стремлении навязать бой часто пренебрегает безопасностью своего корабля.",
+    },
+    (ABILITIES, "desc"): {
+        "transponder": "Передаёт опознавательный сигнал флота. Необходим для легальной торговли.",
+        "go_dark": "Снижает заметность флота ценой скорости хода.",
+        "sensor_burst": "Останавливает флот и увеличивает дальность обнаружения. Сам флот становится заметнее.",
+        "emergency_burn": "Ненадолго увеличивает скорость хода, расходуя топливо и снижая боеготовность.",
+        "sustained_burn": "Повышает скорость хода. Подготовка занимает время, а флот медленнее разгоняется.",
+        "interdiction_pulse": "Замедляет другой флот, если тот движется к источнику импульса.",
+        "scavenge": "Позволяет искать ценные трофеи среди обломков.",
+        "gravitic_scan": "Обнаруживает объекты в системе с огромного расстояния, но иногда даёт ложные сигналы.",
+        "fracture_jump": "Позволяет войти в систему через зарождающийся гравитационный колодец или выйти напрямую в гиперпространство.",
+        "remote_survey": "Находит самый перспективный объект для обследования в системе.",
+        "distress_call": "Отправляет сигнал бедствия.",
+        "reverse_polarity": "Перестраивает поле двигателей, позволяя двигаться по гиперпотоку в обратную сторону.",
+        "generate_slipsurge": "Создаёт мощный кратковременный гиперпоток для быстрого перемещения.",
+    },
+}

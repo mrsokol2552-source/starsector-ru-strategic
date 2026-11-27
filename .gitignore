@@ -1,0 +1,13 @@
+/.local/
+/before/
+/candidate/
+/test-install/
+__pycache__/
+*.pyc
+*.jar
+*.class
+*.gguf
+*.zip
+*.argosmodel
+/out/
+/.patch-state/
